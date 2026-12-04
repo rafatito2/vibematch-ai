@@ -19,7 +19,7 @@ This extends my **Project 3: Music Recommender Simulation** ([original repo](htt
 | Explicit songs only penalized | "Clean" requests hard-filter explicit songs |
 | No confidence | Confidence score plus a warning when the top pick misses the requested genre, mood or energy |
 | Print only | Logs in `logs/vibematch.log`, step traces in `logs/traces.jsonl` |
-| 15 tests | 32 tests (no API key needed) and an evaluation script with 12 fixed cases |
+| 15 tests | 33 tests (no API key needed) and an evaluation script with 12 fixed cases |
 
 ## Architecture
 
@@ -72,7 +72,8 @@ python -m src.app "something chill to study to"
 python -m src.app "hype songs for the gym, nothing explicit" --trace   # show every agent step
 python -m src.app "rainy day music" --offline                          # no API key
 python -m src.evaluate --compare                                       # 12 cases, few-shot vs zero-shot
-python -m pytest -q                                                    # 32 tests, no key needed
+python -m src.app "something quiet for reading before bed" --no-notes  # same answer without the genre notes
+python -m pytest -q                                                    # 33 tests, no key needed
 python -m src.main                                                     # original Project 3 profiles still work
 ```
 
@@ -148,6 +149,22 @@ Confidence: 0.63
 [warning] No song fully matches: the top pick misses the requested mood 'confident'.
 ```
 
+## What the second retrieval source changes
+
+Same request, same model, same three songs. The first run gives the model only the song rows (`--no-notes`); the second also gives it the retrieved genre notes ([`assets/rag_before_after.txt`](assets/rag_before_after.txt) has both full outputs).
+
+```text
+$ python -m src.app "something quiet for reading before bed" --no-notes
+Why these (model):
+The catalog has no song that fits everything, and the top song does not match the requested mood 'peaceful'. "Spacewalk Thoughts" brings a chill ambient vibe with a spacious feel and high instrumentalness, though its energy is a bit higher at 0.28. "Glass Nocturne" fits the peaceful mood well with very low energy and a spacious classical sound. Meanwhile, "Library Rain" is a weaker fit due to its higher energy of 0.35, but it still offers a mellow lofi instrumental backdrop for your book.
+
+$ python -m src.app "something quiet for reading before bed"
+Why these (model):
+The catalog has no song that fits everything, but these will still help you wind down. "Spacewalk Thoughts" offers ambient textures with almost no beat, and its high instrumentalness and spacious mood keep it very chill. "Glass Nocturne" fits your need for reading with peaceful classical piano that has no lyrics to distract from words on a page. Lastly, "Library Rain" is a slightly weaker fit because its energy is a bit higher, but its mellow lofi beats and soft piano stay out of the way.
+```
+
+With the song rows only, the explanation repeats the scorer's numbers (energy 0.28, 0.35) and the mood labels. With the notes it says why each genre suits the activity: "almost no beat", "no lyrics to distract from words on a page" and "stay out of the way" all come from `data/genre_notes.md`, not from the model's memory. The ranking is identical in both runs because the notes only feed the explanation.
+
 ## Reliability and guardrails
 
 | Input | What should happen | What happened |
@@ -212,11 +229,11 @@ Confidence: 0.70
 
 ```text
 $ python -m pytest -q
-................................                                         [100%]
-32 passed in 0.02s
+.................................                                        [100%]
+33 passed in 0.04s
 ```
 
-15 tests are from Project 3 (scoring, ranking, CSV loading). The 17 new ones cover the parser (JSON extraction, dropping values outside the catalog, the energy cross-check, the keyword fallback), the guardrails, the genre notes, and the agent end to end with a scripted fake model: accepted draft, revised draft, template fallback, off-topic refusal, explicit filter, and low confidence.
+15 tests are from Project 3 (scoring, ranking, CSV loading). The 18 new ones cover the parser (JSON extraction, dropping values outside the catalog, the energy cross-check, the keyword fallback), the guardrails, the genre notes, and the agent end to end with a scripted fake model: accepted draft, revised draft, template fallback, off-topic refusal, explicit filter, and low confidence.
 
 Evaluation script on 12 fixed requests ([`assets/eval_results.txt`](assets/eval_results.txt)):
 

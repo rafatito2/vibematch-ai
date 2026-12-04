@@ -1,0 +1,31 @@
+$ python -m src.app "something quiet for reading before bed" --no-notes
+
+Request: something quiet for reading before bed
+Profile: {'genre': 'ambient', 'mood': 'peaceful', 'energy': 0.15, 'likes_acoustic': True, 'target_instrumentalness': 0.95, 'mood_tags': ['mellow', 'spacious']}
+|   # | Title              | Artist         | Genre     | Mood     |   Score |
+|-----|--------------------|----------------|-----------|----------|---------|
+|   1 | Spacewalk Thoughts | Orbit Bloom    | ambient   | chill    |    4.76 |
+|   2 | Glass Nocturne     | Elena Voss     | classical | peaceful |    3.92 |
+|   3 | Library Rain       | Paper Lanterns | lofi      | chill    |    2.61 |
+
+Why these (model):
+The catalog has no song that fits everything, and the top song does not match the requested mood 'peaceful'. "Spacewalk Thoughts" brings a chill ambient vibe with a spacious feel and high instrumentalness, though its energy is a bit higher at 0.28. "Glass Nocturne" fits the peaceful mood well with very low energy and a spacious classical sound. Meanwhile, "Library Rain" is a weaker fit due to its higher energy of 0.35, but it still offers a mellow lofi instrumental backdrop for your book.
+
+Confidence: 0.81
+[warning] No song fully matches: the top pick misses the requested mood 'peaceful'.
+
+$ python -m src.app "something quiet for reading before bed"
+
+Request: something quiet for reading before bed
+Profile: {'genre': 'ambient', 'mood': 'peaceful', 'energy': 0.15, 'likes_acoustic': True, 'target_instrumentalness': 0.95, 'mood_tags': ['mellow', 'spacious']}
+|   # | Title              | Artist         | Genre     | Mood     |   Score |
+|-----|--------------------|----------------|-----------|----------|---------|
+|   1 | Spacewalk Thoughts | Orbit Bloom    | ambient   | chill    |    4.76 |
+|   2 | Glass Nocturne     | Elena Voss     | classical | peaceful |    3.92 |
+|   3 | Library Rain       | Paper Lanterns | lofi      | chill    |    2.61 |
+
+Why these (model):
+The catalog has no song that fits everything, but these will still help you wind down. "Spacewalk Thoughts" offers ambient textures with almost no beat, and its high instrumentalness and spacious mood keep it very chill. "Glass Nocturne" fits your need for reading with peaceful classical piano that has no lyrics to distract from words on a page. Lastly, "Library Rain" is a slightly weaker fit because its energy is a bit higher, but its mellow lofi beats and soft piano stay out of the way.
+
+Confidence: 0.81
+[warning] No song fully matches: the top pick misses the requested mood 'peaceful'.
