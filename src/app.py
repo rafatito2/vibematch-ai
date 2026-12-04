@@ -57,11 +57,13 @@ def main() -> None:
     parser.add_argument("-k", type=int, default=3, help="how many songs to recommend")
     parser.add_argument("--offline", action="store_true", help="skip Gemini and use the keyword parser")
     parser.add_argument("--trace", action="store_true", help="print the agent's step trace")
+    parser.add_argument("--no-notes", action="store_true",
+                        help="explain from the song rows only, without the genre notes (for comparison)")
     args = parser.parse_args()
 
     load_dotenv()
     setup_logging()
-    agent = VibeMatchAgent(llm=make_llm(args.offline), k=args.k)
+    agent = VibeMatchAgent(llm=make_llm(args.offline), k=args.k, use_notes=not args.no_notes)
     request = args.request if args.request is not None else input("What do you want to listen to? ")
     print_result(agent.run(request), args.trace)
 

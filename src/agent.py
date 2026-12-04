@@ -62,10 +62,11 @@ def build_explain_prompt(request: str, results, notes: Dict[str, str], problems:
             f'{rank}. "{song["title"]}" by {song["artist"]}: genre {song["genre"]}, mood {song["mood"]}, '
             f"energy {song['energy']:.2f}, score {score:.2f}. Scorer reasons: {reasons}"
         )
-    lines.append("")
-    lines.append("Genre notes:")
-    for genre, note in notes.items():
-        lines.append(f"- {genre}: {note}")
+    if notes:
+        lines.append("")
+        lines.append("Genre notes:")
+        for genre, note in notes.items():
+            lines.append(f"- {genre}: {note}")
     if missed:
         lines.append("")
         lines.append(f"Important: the top song does not match the requested {', '.join(missed)}. "
@@ -90,13 +91,15 @@ class VibeMatchAgent:
 
     def __init__(self, llm=None, songs_path: str = "data/songs.csv",
                  notes_path: str = "data/genre_notes.md", k: int = 3,
-                 trace_path: Optional[str] = "logs/traces.jsonl", few_shot: bool = True):
+                 trace_path: Optional[str] = "logs/traces.jsonl", few_shot: bool = True,
+                 use_notes: bool = True):
         self.llm = llm
         self.songs = load_songs(songs_path)
         self.notes = load_genre_notes(notes_path)
         self.k = k
         self.trace_path = trace_path
         self.few_shot = few_shot
+        self.use_notes = use_notes  # False = songs only, to compare against the second source
 
     def run(self, request: str) -> Dict:
         """Returns a dict with status, picks, explanation, confidence and the step trace."""
@@ -133,7 +136,7 @@ class VibeMatchAgent:
         step("retrieve_songs", picks=[f"{s['title']} ({s['genre']}/{s['mood']})" for s in picks],
              scores=[score for _, score, _ in results])
 
-        genre_notes = notes_for_songs(picks, self.notes)
+        genre_notes = notes_for_songs(picks, self.notes) if self.use_notes else {}
         step("retrieve_notes", genres=list(genre_notes))
 
         confidence = self._confidence(prefs, parse_conf, picks)

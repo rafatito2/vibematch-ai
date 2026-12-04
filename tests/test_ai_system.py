@@ -123,6 +123,22 @@ def test_agent_answers_with_checked_model_explanation():
     assert any(item["step"] == "check_explanation" and item["passed"] for item in result["trace"])
 
 
+def test_explanation_prompt_includes_genre_notes_only_when_enabled():
+    replies = [
+        profile_reply(genre="lofi", mood="focused", energy=0.4),
+        '"Focus Flow" is steady lofi, "Library Rain" is softer, and "Coffee Shop Stories" is relaxed jazz.',
+    ]
+    with_notes = make_agent(replies)
+    with_notes.run("music to study")
+    assert "Genre notes:" in with_notes.llm.prompts[-1]
+    assert "Made for studying" in with_notes.llm.prompts[-1]
+
+    songs_only = VibeMatchAgent(llm=ScriptedLLM(replies), trace_path=None, use_notes=False)
+    result = songs_only.run("music to study")
+    assert result["status"] == "ok"
+    assert "Genre notes:" not in songs_only.llm.prompts[-1]
+
+
 def test_agent_revises_once_then_accepts():
     agent = make_agent([
         profile_reply(genre="lofi", mood="focused", energy=0.4),
